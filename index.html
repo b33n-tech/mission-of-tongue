@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINGUA — Mission Mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: #2a2a3a;
+    --accent: #c8f04a;
+    --accent-dim: #8aaa2a;
+    --text: #e8e8f0;
+    --text-muted: #6e6e88;
+    --text-dim: #3a3a52;
+    --danger: #ff4f4f;
+    --info: #4fa3ff;
+    --success: #4affb0;
+    --radius: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* — HEADER — */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .lang-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 40px;
+  }
+
+  .lang-pill span {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* — MISSION BRIEF — */
+  .mission-wrap {
+    padding: 28px 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .mission-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent-dim);
+    margin-bottom: 10px;
+  }
+
+  .mission-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mission-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .mission-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .mission-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .mission-meta {
+    display: flex;
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  .meta-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    color: var(--text-muted);
+  }
+
+  .meta-tag.active {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  /* — PROGRESS — */
+  .progress-bar-wrap {
+    padding: 16px 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  /* — DIALOGUE ZONE — */
+  .dialogue-zone {
+    flex: 1;
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .npc-bubble {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 85%;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .npc-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .npc-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .npc-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px 8px 8px 8px;
+    padding: 12px 16px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .bubble .target-lang {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .bubble .translation-hint {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* — SUBMARINE TOOLTIP — */
+  .sub-tooltip {
+    display: inline-block;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .sub-highlight {
+    background: rgba(200, 240, 74, 0.12);
+    border-bottom: 1.5px solid var(--accent-dim);
+    color: var(--accent);
+    padding: 0 2px;
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+
+  .sub-highlight:hover {
+    background: rgba(200, 240, 74, 0.22);
+  }
+
+  .tooltip-pop {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface2);
+    border: 1px solid var(--accent-dim);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    white-space: nowrap;
+    color: var(--text);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 10;
+  }
+
+  .tooltip-pop::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--accent-dim);
+  }
+
+  .sub-tooltip:hover .tooltip-pop,
+  .sub-tooltip:focus .tooltip-pop {
+    opacity: 1;
+  }
+
+  /* — USER CHOICES — */
+  .choices-zone {
+    padding: 0 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choices-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    margin-bottom: 2px;
+  }
+
+  .choices-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .choice-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .choice-btn:hover {
+    border-color: var(--accent-dim);
+    background: rgba(200, 240, 74, 0.04);
+  }
+
+  .choice-btn.correct {
+    border-color: var(--success);
+    background: rgba(74, 255, 176, 0.06);
+    pointer-events: none;
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(255, 79, 79, 0.06);
+    pointer-events: none;
+  }
+
+  .choice-btn.disabled {
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  .choice-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .choice-target {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .choice-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .choice-icon {
+    font-size: 16px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  /* — FEEDBACK — */
+  .feedback-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    display: none;
+    animation: slideIn 0.3s ease;
+  }
+
+  .feedback-box.show {
+    display: block;
+  }
+
+  .feedback-box.success {
+    border-color: var(--success);
+    color: var(--success);
+    background: rgba(74, 255, 176, 0.04);
+  }
+
+  .feedback-box.fail {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: rgba(255, 79, 79, 0.04);
+  }
+
+  .next-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius);
+    padding: 13px 22px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    display: none;
+    width: 100%;
+    transition: opacity 0.2s;
+    margin-top: 4px;
+  }
+
+  .next-btn:hover { opacity: 0.85; }
+
+  .next-btn.show { display: block; }
+
+  /* — GLOSSARY STRIP — */
+  .glossary-strip {
+    border-top: 1px solid var(--border);
+    padding: 12px 28px;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+  }
+
+  .glos-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .glos-word {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .glos-tr {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* — SCREEN TRANSITIONS — */
+  .screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* — INTRO SCREEN — */
+  #screen-intro {
+    justify-content: center;
+    align-items: center;
+    padding: 40px 28px;
+    gap: 32px;
+  }
+
+  .intro-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-align: center;
+  }
+
+  .intro-headline {
+    font-size: 38px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.1;
+    max-width: 380px;
+  }
+
+  .intro-headline em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .intro-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    max-width: 340px;
+    line-height: 1.8;
+  }
+
+  .mission-cards-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .mission-select-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .mission-select-card:hover {
+    border-color: var(--accent-dim);
+    background: rgba(200, 240, 74, 0.04);
+  }
+
+  .mission-icon-box {
+    font-size: 24px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    flex-shrink: 0;
+  }
+
+  .mission-select-info {
+    flex: 1;
+  }
+
+  .mission-select-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .mission-select-desc {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .mission-tags-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .m-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 40px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  /* — COMPLETE SCREEN — */
+  #screen-complete {
+    justify-content: center;
+    align-items: center;
+    padding: 40px 28px;
+    gap: 24px;
+  }
+
+  .complete-badge {
+    width: 80px;
+    height: 80px;
+    background: rgba(200, 240, 74, 0.1);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+
+  .complete-title {
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .complete-stats {
+    display: flex;
+    gap: 24px;
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  .words-unlocked {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 380px;
+  }
+
+  .word-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 5px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+  }
+
+  .word-pill span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .replay-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius);
+    padding: 12px 28px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .replay-btn:hover {
+    border-color: var(--accent-dim);
+  }
+
+  .typing-dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    animation: blink 1.2s infinite;
+    margin: 0 2px;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; }
+    40% { opacity: 1; }
+  }
+
+  .typing-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px 8px 8px 8px;
+    padding: 12px 16px;
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  @media (max-width: 480px) {
+    header, .mission-wrap, .dialogue-zone, .choices-zone, .glossary-strip, .progress-bar-wrap {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== INTRO SCREEN ===== -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-logo">LINGUA // MISSION MODE</div>
+  <div class="intro-headline">Tu apprends en <em>faisant</em>.<br>Pas en étudiant.</div>
+  <div class="intro-sub">
+    Pas de leçons. Pas de listes de mots.<br>
+    On te lâche dans une situation réelle.<br>
+    La langue arrive quand t'en as besoin.
+  </div>
+
+  <div class="mission-cards-row">
+    <div class="mission-select-card" onclick="startMission('restaurant')">
+      <div class="mission-icon-box">🍽️</div>
+      <div class="mission-select-info">
+        <div class="mission-select-title">Réserver une table à Porto</div>
+        <div class="mission-select-desc">Tu dois convaincre le serveur de te trouver une place pour ce soir. En portugais.</div>
+        <div class="mission-tags-row">
+          <div class="m-tag">Portugais</div>
+          <div class="m-tag">Débutant</div>
+          <div class="m-tag">~5 min</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mission-select-card" onclick="startMission('market')">
+      <div class="mission-icon-box">🛒</div>
+      <div class="mission-select-info">
+        <div class="mission-select-title">Négocier au marché de Séville</div>
+        <div class="mission-select-desc">Le vendeur veut te faire payer trop cher. Négocie le prix en espagnol.</div>
+        <div class="mission-tags-row">
+          <div class="m-tag">Espagnol</div>
+          <div class="m-tag">Débutant</div>
+          <div class="m-tag">~5 min</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mission-select-card" onclick="startMission('train')">
+      <div class="mission-icon-box">🚆</div>
+      <div class="mission-select-info">
+        <div class="mission-select-title">Rattraper ton train à Rome</div>
+        <div class="mission-select-desc">T'as raté le départ. Convaincs le guichetier de te trouver une alternative. En italien.</div>
+        <div class="mission-tags-row">
+          <div class="m-tag">Italien</div>
+          <div class="m-tag">Intermédiaire</div>
+          <div class="m-tag">~5 min</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MISSION SCREEN ===== -->
+<div class="screen" id="screen-mission">
+  <header>
+    <div class="logo">LINGUA</div>
+    <div class="lang-pill"><span></span><span id="header-lang">PT</span> — Mission active</div>
+  </header>
+
+  <div class="mission-wrap">
+    <div class="mission-label">// MISSION EN COURS</div>
+    <div class="mission-card">
+      <div class="mission-title" id="mission-title">Réserver une table à Porto</div>
+      <div class="mission-desc" id="mission-desc">Tu arrives dans un restaurant plein. Tu dois réserver une table pour ce soir, 20h, pour 2 personnes.</div>
+      <div class="mission-meta">
+        <div class="meta-tag active" id="mission-lang-tag">Portugais</div>
+        <div class="meta-tag" id="mission-step-tag">Étape 1/4</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-top">
+      <span>Progression</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="dialogue-zone" id="dialogue-zone"></div>
+
+  <div class="choices-zone">
+    <div class="choices-label">// TA RÉPONSE</div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <div class="choices-grid" id="choices-grid"></div>
+    <button class="next-btn" id="next-btn" onclick="nextStep()">Continuer →</button>
+  </div>
+
+  <div class="glossary-strip" id="glossary-strip"></div>
+</div>
+
+<!-- ===== COMPLETE SCREEN ===== -->
+<div class="screen" id="screen-complete">
+  <div class="complete-badge">✓</div>
+  <div class="complete-title">Mission accomplie.</div>
+  <div class="complete-stats">
+    <div class="stat-box">
+      <div class="stat-num" id="stat-score">0</div>
+      <div class="stat-label">SCORE</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="stat-words">0</div>
+      <div class="stat-label">MOTS</div>
+    </div>
+  </div>
+  <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text-muted);text-align:center;">
+    Tu viens d'utiliser ces mots sans t'en rendre compte :
+  </div>
+  <div class="words-unlocked" id="words-unlocked"></div>
+  <button class="replay-btn" onclick="goHome()">← Choisir une autre mission</button>
+</div>
+
+<script>
+const MISSIONS = {
+  restaurant: {
+    title: "Réserver une table à Porto",
+    desc: "Tu arrives dans un restaurant plein. Tu dois réserver une table pour ce soir, 20h, pour 2 personnes.",
+    lang: "Portugais",
+    langCode: "PT",
+    npc: { name: "João — Serveur", emoji: "👨‍🍳" },
+    glossary: [],
+    steps: [
+      {
+        npc: "Boa tarde! Posso ajudar?",
+        npcHint: "Bonjour ! Je peux vous aider ?",
+        words: [{ word: "Boa tarde", tr: "Bonjour (après-midi)" }, { word: "Posso ajudar", tr: "Je peux aider ?" }],
+        choices: [
+          { target: "Boa tarde! Queria reservar uma mesa.", sub: "Bonjour ! Je voudrais réserver une table.", correct: true },
+          { target: "Sim, quero comer.", sub: "Oui, je veux manger.", correct: false },
+          { target: "Não falo português.", sub: "Je ne parle pas portugais.", correct: false },
+        ],
+        feedback: { ok: "✓ Parfait. Tu t'es présenté·e directement avec l'intention. João comprend immédiatement.", fail: "× Ça marche, mais c'est trop vague. João va te demander une précision de toute façon." }
+      },
+      {
+        npc: "Para quando e para quantas pessoas?",
+        npcHint: "Pour quand et pour combien de personnes ?",
+        words: [{ word: "Para quando", tr: "Pour quand ?" }, { word: "quantas pessoas", tr: "combien de personnes" }],
+        choices: [
+          { target: "Para hoje à noite, às vinte horas. Para duas pessoas.", sub: "Pour ce soir, à 20h. Pour deux personnes.", correct: true },
+          { target: "Hoje. Dois.", sub: "Aujourd'hui. Deux.", correct: false },
+          { target: "Oito horas. Duas pessoas.", sub: "Huit heures. Deux personnes.", correct: false },
+        ],
+        feedback: { ok: "✓ Réponse complète et naturelle. João note la réservation.", fail: "× Techniquement compris, mais João va froncer les sourcils. Manque le 'à 20h' — sinon ça peut être 8h du mat." }
+      },
+      {
+        npc: "Hmm... está cheio esta noite. Mas posso verificar...",
+        npcHint: "Hmm... c'est plein ce soir. Mais je peux vérifier...",
+        words: [{ word: "cheio", tr: "plein / complet" }, { word: "posso verificar", tr: "je peux vérifier" }],
+        choices: [
+          { target: "Por favor! É muito importante para nós.", sub: "S'il vous plaît ! C'est très important pour nous.", correct: true },
+          { target: "Ok, obrigado.", sub: "Ok, merci.", correct: false },
+          { target: "Não tem lugar?", sub: "Vous n'avez pas de place ?", correct: false },
+        ],
+        feedback: { ok: "✓ Le petit coup de pression affectif fonctionne toujours. João part vérifier.", fail: "× Capitulation trop rapide ou question négative. João risque de lâcher." }
+      },
+      {
+        npc: "Muito bem! Tenho uma mesa para as vinte horas. Nome, por favor?",
+        npcHint: "Très bien ! J'ai une table pour 20h. Votre nom, s'il vous plaît ?",
+        words: [{ word: "Muito bem", tr: "Très bien" }, { word: "Nome", tr: "Nom" }],
+        choices: [
+          { target: "O nome é [o teu nome]. Muito obrigado!", sub: "Le nom c'est [ton nom]. Merci beaucoup !", correct: true },
+          { target: "Meu nome.", sub: "Mon nom.", correct: false },
+          { target: "Obrigado, adeus.", sub: "Merci, au revoir.", correct: false },
+        ],
+        feedback: { ok: "✓ Mission accomplie. La table est réservée. Ton portugais a suffi.", fail: "× Presque — mais João va te regarder avec un point d'interrogation." }
+      }
+    ]
+  },
+  market: {
+    title: "Négocier au marché de Séville",
+    desc: "Un vendeur veut te vendre un sac de safran à 15€. C'est trois fois le prix réel. Négocie en espagnol.",
+    lang: "Espagnol",
+    langCode: "ES",
+    npc: { name: "Pedro — Vendeur", emoji: "🧑‍🌾" },
+    glossary: [],
+    steps: [
+      {
+        npc: "¡Buenas! ¿Qué le pongo? Este azafrán, quince euros. ¡El mejor de Sevilla!",
+        npcHint: "Bonjour ! Qu'est-ce que je vous sers ? Ce safran, quinze euros. Le meilleur de Séville !",
+        words: [{ word: "azafrán", tr: "safran" }, { word: "quince euros", tr: "quinze euros" }],
+        choices: [
+          { target: "¡Quince euros! Es muy caro. ¿No tiene más barato?", sub: "Quinze euros ! C'est très cher. Vous n'avez pas moins cher ?", correct: true },
+          { target: "Está bien, lo tomo.", sub: "C'est bon, je le prends.", correct: false },
+          { target: "¿Qué es esto?", sub: "Qu'est-ce que c'est ?", correct: false },
+        ],
+        feedback: { ok: "✓ Bonne attaque directe. Pedro hausse les épaules mais t'écoute.", fail: "× Soit tu te fais plumer, soit tu pars sans négocier." }
+      },
+      {
+        npc: "¿Caro? ¡Es el mejor precio del mercado! ¿Cuánto quiere pagar?",
+        npcHint: "Cher ? C'est le meilleur prix du marché ! Combien voulez-vous payer ?",
+        words: [{ word: "¿Cuánto quiere pagar?", tr: "Combien voulez-vous payer ?" }, { word: "precio", tr: "prix" }],
+        choices: [
+          { target: "Cinco euros. Es lo máximo que puedo pagar.", sub: "Cinq euros. C'est le maximum que je peux payer.", correct: true },
+          { target: "Diez euros, por favor.", sub: "Dix euros, s'il vous plaît.", correct: false },
+          { target: "No sé.", sub: "Je ne sais pas.", correct: false },
+        ],
+        feedback: { ok: "✓ Ancrer bas, c'est la règle de base. Pedro va contre-proposer à 8€.", fail: "× Soit trop généreux, soit tu laisses Pedro mener la négociation." }
+      },
+      {
+        npc: "¡Cinco! ¡Imposible! Le hago un precio especial: ocho euros. ¿Trato?",
+        npcHint: "Cinq ! Impossible ! Je vous fais un prix spécial : huit euros. Marché conclu ?",
+        words: [{ word: "precio especial", tr: "prix spécial" }, { word: "¿Trato?", tr: "Marché conclu ?" }],
+        choices: [
+          { target: "Mmm... siete euros y cerramos el trato.", sub: "Mmm... sept euros et on conclut.", correct: true },
+          { target: "¡De acuerdo! Ocho euros.", sub: "D'accord ! Huit euros.", correct: false },
+          { target: "No, cinco euros, nada más.", sub: "Non, cinq euros, pas plus.", correct: false },
+        ],
+        feedback: { ok: "✓ Parfait. Rencontrer à mi-chemin en maintenant la pression. Pedro accepte à 7€.", fail: "× Soit tu paies 8€ sans combattre, soit tu bloques la négociation en restant trop ferme." }
+      },
+      {
+        npc: "¡Venga! Siete euros. Pero es un robo, ¿eh? ¡Que tenga un buen día!",
+        npcHint: "Allez ! Sept euros. Mais c'est un vol, hein ? Bonne journée !",
+        words: [{ word: "¡Venga!", tr: "Allez ! / D'accord !" }, { word: "¡Que tenga un buen día!", tr: "Bonne journée !" }],
+        choices: [
+          { target: "¡Igualmente! Gracias, hasta luego.", sub: "Pareil ! Merci, au revoir.", correct: true },
+          { target: "Adiós.", sub: "Au revoir.", correct: false },
+          { target: "Gracias, señor.", sub: "Merci, monsieur.", correct: false },
+        ],
+        feedback: { ok: "✓ Clôture chaleureuse. Tu pars avec le safran à 7€ et un sourire complice.", fail: "× Ça marche, mais tu perds l'opportunité de finir sur un bon feeling." }
+      }
+    ]
+  },
+  train: {
+    title: "Rattraper ton train à Rome",
+    desc: "Tu as raté ton Frecciarossa pour Naples. Départ il y a 10 minutes. Convaincs le guichetier de te remettre sur un autre train.",
+    lang: "Italien",
+    langCode: "IT",
+    npc: { name: "Marco — Guichetier", emoji: "🚆" },
+    glossary: [],
+    steps: [
+      {
+        npc: "Buongiorno. Prego?",
+        npcHint: "Bonjour. En quoi puis-je vous aider ?",
+        words: [{ word: "Buongiorno", tr: "Bonjour" }, { word: "Prego", tr: "Je vous en prie / À votre service" }],
+        choices: [
+          { target: "Buongiorno! Ho perso il mio treno per Napoli. Cosa posso fare?", sub: "Bonjour ! J'ai raté mon train pour Naples. Que puis-je faire ?", correct: true },
+          { target: "Il treno... Napoli... perso.", sub: "Le train... Naples... raté.", correct: false },
+          { target: "Ho un problema.", sub: "J'ai un problème.", correct: false },
+        ],
+        feedback: { ok: "✓ Direct, clair, tu donnes toutes les infos d'un coup. Marco sort le clavier.", fail: "× Trop vague. Marco va te demander de préciser, ce qui te fait perdre du temps." }
+      },
+      {
+        npc: "Mi dispiace. Il biglietto è valido, ma c'è una penale per il cambio. Trenta euro.",
+        npcHint: "Je suis désolé. Le billet est valable, mais il y a des frais de modification. Trente euros.",
+        words: [{ word: "Mi dispiace", tr: "Je suis désolé" }, { word: "penale", tr: "pénalité / frais" }, { word: "cambio", tr: "changement" }],
+        choices: [
+          { target: "Capisco, ma il ritardo è stato per il traffico. È possibile fare un'eccezione?", sub: "Je comprends, mais le retard c'était à cause du trafic. Une exception est possible ?", correct: true },
+          { target: "Trenta euro?! È impossibile!", sub: "Trente euros ?! C'est impossible !", correct: false },
+          { target: "Va bene, pago.", sub: "D'accord, je paie.", correct: false },
+        ],
+        feedback: { ok: "✓ Tu tentes l'exception avec une explication. Marco hésite.", fail: "× Soit tu te braques et tu perds, soit tu acceptes sans combattre." }
+      },
+      {
+        npc: "Hmm... Normalmente no. Ma... quando è il prossimo disponibile?",
+        npcHint: "Hmm... Normalement non. Mais... c'est quand votre prochain disponible ?",
+        words: [{ word: "prossimo", tr: "prochain" }, { word: "disponibile", tr: "disponible" }],
+        choices: [
+          { target: "Il prima possibile, per favore. Ho un appuntamento importante a Napoli.", sub: "Le plus tôt possible, s'il vous plaît. J'ai un rendez-vous important à Naples.", correct: true },
+          { target: "Non lo so.", sub: "Je ne sais pas.", correct: false },
+          { target: "Alle quattordici, forse?", sub: "À 14h, peut-être ?", correct: false },
+        ],
+        feedback: { ok: "✓ Tu crées de l'urgence sans mentir. Marco cherche une solution.", fail: "× Trop passif ou trop précis — tu laisses Marco décider à ta place." }
+      },
+      {
+        npc: "Okay, c'è un Intercity alle 12:40. La penale è solo dieci euro in questo caso. Va bene?",
+        npcHint: "Ok, il y a un Intercity à 12h40. La pénalité est seulement dix euros dans ce cas. Ça vous va ?",
+        words: [{ word: "solo", tr: "seulement" }, { word: "Va bene?", tr: "Ça vous va ?" }],
+        choices: [
+          { target: "Perfetto! Sì, va bene. Grazie mille, molto gentile.", sub: "Parfait ! Oui, ça me va. Merci beaucoup, vous êtes très aimable.", correct: true },
+          { target: "Ok.", sub: "Ok.", correct: false },
+          { target: "Ma non può fare gratis?", sub: "Mais vous ne pouvez pas faire gratuit ?", correct: false },
+        ],
+        feedback: { ok: "✓ Mission réussie. Train rattrapé, frais divisés par 3, et Marco te garde une bonne impression.", fail: "× Soit trop froid après un effort de Marco, soit trop cupide ce qui rompt l'accord." }
+      }
+    ]
+  }
+};
+
+let currentMission = null;
+let currentStep = 0;
+let score = 0;
+let unlockedWords = [];
+let answeredCorrectly = false;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  currentStep = 0; score = 0; unlockedWords = [];
+  showScreen('screen-intro');
+}
+
+function startMission(key) {
+  currentMission = MISSIONS[key];
+  currentStep = 0; score = 0; unlockedWords = [];
+
+  document.getElementById('mission-title').textContent = currentMission.title;
+  document.getElementById('mission-desc').textContent = currentMission.desc;
+  document.getElementById('mission-lang-tag').textContent = currentMission.lang;
+  document.getElementById('header-lang').textContent = currentMission.langCode;
+  document.getElementById('dialogue-zone').innerHTML = '';
+  document.getElementById('glossary-strip').innerHTML = '';
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('feedback-box').innerHTML = '';
+  document.getElementById('next-btn').className = 'next-btn';
+
+  showScreen('screen-mission');
+  renderStep();
+}
+
+function updateProgress() {
+  const total = currentMission.steps.length;
+  const pct = Math.round((currentStep / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('mission-step-tag').textContent = `Étape ${Math.min(currentStep + 1, total)}/${total}`;
+}
+
+function addTyping(callback) {
+  const zone = document.getElementById('dialogue-zone');
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'npc-bubble';
+  typingDiv.innerHTML = `
+    <div class="npc-avatar">${currentMission.npc.emoji}</div>
+    <div class="npc-content">
+      <div class="npc-name">${currentMission.npc.name.toUpperCase()}</div>
+      <div class="typing-bubble">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>`;
+  zone.appendChild(typingDiv);
+  zone.scrollTop = zone.scrollHeight;
+  setTimeout(() => { typingDiv.remove(); callback(); }, 900);
+}
+
+function renderWord(text, wordsArr) {
+  let result = text;
+  if (!wordsArr) return result;
+  wordsArr.forEach(w => {
+    const escaped = w.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    result = result.replace(new RegExp(escaped, 'i'), match =>
+      `<span class="sub-tooltip">
+        <span class="sub-highlight">${match}</span>
+        <span class="tooltip-pop">💡 ${w.tr}</span>
+      </span>`);
+  });
+  return result;
+}
+
+function renderStep() {
+  updateProgress();
+  const step = currentMission.steps[currentStep];
+
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('feedback-box').innerHTML = '';
+  document.getElementById('next-btn').className = 'next-btn';
+
+  step.words.forEach(w => {
+    if (!unlockedWords.find(u => u.word === w.word)) {
+      unlockedWords.push(w);
+    }
+  });
+  renderGlossary();
+
+  addTyping(() => {
+    const zone = document.getElementById('dialogue-zone');
+    const bubble = document.createElement('div');
+    bubble.className = 'npc-bubble';
+    bubble.innerHTML = `
+      <div class="npc-avatar">${currentMission.npc.emoji}</div>
+      <div class="npc-content">
+        <div class="npc-name">${currentMission.npc.name.toUpperCase()}</div>
+        <div class="bubble">
+          <span class="target-lang">${renderWord(step.npc, step.words)}</span>
+          <span class="translation-hint">${step.npcHint}</span>
+        </div>
+      </div>`;
+    zone.appendChild(bubble);
+    zone.scrollTop = zone.scrollHeight;
+    renderChoices(step);
+  });
+}
+
+function renderChoices(step) {
+  const grid = document.getElementById('choices-grid');
+  grid.innerHTML = '';
+  step.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `
+      <div class="choice-text">
+        <div class="choice-target">${c.target}</div>
+        <div class="choice-sub">${c.sub}</div>
+      </div>
+      <div class="choice-icon">→</div>`;
+    btn.onclick = () => selectChoice(c, step, i);
+    grid.appendChild(btn);
+  });
+}
+
+function selectChoice(choice, step, idx) {
+  const grid = document.getElementById('choices-grid');
+  const btns = grid.querySelectorAll('.choice-btn');
+  const fb = document.getElementById('feedback-box');
+
+  btns.forEach((btn, i) => {
+    if (i === idx) {
+      btn.classList.add(choice.correct ? 'correct' : 'wrong');
+    } else {
+      btn.classList.add('disabled');
+    }
+  });
+
+  if (choice.correct) {
+    score += 25;
+    fb.className = 'feedback-box success show';
+    fb.textContent = step.feedback.ok;
+
+    const zone = document.getElementById('dialogue-zone');
+    setTimeout(() => {
+      const userBubble = document.createElement('div');
+      userBubble.style.cssText = 'display:flex;justify-content:flex-end;animation:slideIn 0.3s ease;';
+      userBubble.innerHTML = `
+        <div style="max-width:80%;">
+          <div class="bubble" style="border-radius:8px 2px 8px 8px;background:rgba(200,240,74,0.06);border-color:var(--accent-dim);">
+            <span style="font-weight:700;color:var(--accent);">${choice.target}</span>
+            <span class="translation-hint">${choice.sub}</span>
+          </div>
+        </div>`;
+      zone.appendChild(userBubble);
+      zone.scrollTop = zone.scrollHeight;
+    }, 300);
+  } else {
+    fb.className = 'feedback-box fail show';
+    fb.textContent = step.feedback.fail;
+  }
+
+  document.getElementById('next-btn').className = 'next-btn show';
+}
+
+function nextStep() {
+  currentStep++;
+  if (currentStep >= currentMission.steps.length) {
+    showComplete();
+  } else {
+    renderStep();
+    document.getElementById('dialogue-zone').scrollTop = document.getElementById('dialogue-zone').scrollHeight;
+  }
+}
+
+function renderGlossary() {
+  const strip = document.getElementById('glossary-strip');
+  strip.innerHTML = unlockedWords.map(w => `
+    <div class="glos-item">
+      <div class="glos-word">${w.word}</div>
+      <div class="glos-tr">${w.tr}</div>
+    </div>`).join('');
+}
+
+function showComplete() {
+  document.getElementById('stat-score').textContent = score;
+  document.getElementById('stat-words').textContent = unlockedWords.length;
+  document.getElementById('words-unlocked').innerHTML = unlockedWords.map(w =>
+    `<div class="word-pill"><span>${w.word}</span> — ${w.tr}</div>`).join('');
+  showScreen('screen-complete');
+}
+</script>
+</body>
+</html>
